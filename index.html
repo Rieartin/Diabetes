@@ -1,5 +1,5 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vorrat">
 <link rel="apple-touch-icon" href="icon.png"><title>Vorrat</title>
 <style>
@@ -33,6 +33,7 @@ table{width:100%;border-collapse:collapse;table-layout:fixed}th{font-size:13px;c
 .stack{border-top:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
 #toast{z-index:5;gap:8px;font-size:15px}
 input,select,textarea{font-size:17px}
+html,body,button,input,select{touch-action:manipulation}
 </style></head><body>
 <div id="banner"></div><main id="list"></main>
 <nav id="nav"></nav>
@@ -109,7 +110,7 @@ function setQty(id,j,exp,v){const b=find(id,S.locs[j],exp),n=Number(v);if(!b||v=
 function undo(){if(!last)return;S=JSON.parse(last);last=null;save()}
 function move(i){const x=S.stock[i];show(`<h2>Umlagern</h2><label>Anzahl<input id="mq" type="number" min="1" max="${x.qty}" value="${x.qty}"></label><label>Nach<select id="ml">${locOpts(S.locs.find(l=>l!==x.loc))}</select></label><div class="row"><button class="pri" onclick="doMove(${i})">Umlagern</button></div>`)}
 function doMove(i){const x=S.stock[i],n=Math.min(x.qty,Math.floor(+$('#mq').value));if(!(n>0))return;x.qty-=n;S.stock.push({...x,qty:n,loc:$('#ml').value});if(!x.qty)S.stock.splice(i,1);dlg.close();save()}
-function settingsPage(){return `<h1>Einstellungen</h1><div class="box"><label>Darstellung<select onchange="S.cfg.theme=this.value;save()">${opts([['auto','Wie iPhone'],['light','Hell'],['dark','Dunkel']],S.cfg.theme||'auto')}</select></label><p class="sub">Letztes Backup: ${S.backup?de(iso(new Date(S.backup))):'noch keines'}</p><label>Ablaufwarnung (Tage vorher)<input type="number" min="1" value="${S.cfg.warn}" onchange="S.cfg.warn=+this.value;save()"></label><label>Insulin haltbar nach Öffnen (Tage, laut Packungsbeilage prüfen)<input type="number" min="1" value="${S.cfg.openDays}" onchange="S.cfg.openDays=+this.value||28;save()"></label><label>Orte (mit Komma trennen)<input value="${esc(S.locs.join(', '))}" onchange="setLocs(this.value)"></label><div class="row"><button onclick="cal([...S.stock,...S.open])">Alle Ablauftermine in Kalender</button><button class="pri" onclick="backup()">Backup sichern</button></div><label>Backup wiederherstellen<input type="file" accept=".json" onchange="restore(this.files[0])"></label></div>`}
+function settingsPage(){return `<h1>Einstellungen</h1><div class="box"><p class="sub">Version 6</p><label>Darstellung<select onchange="S.cfg.theme=this.value;save()">${opts([['auto','Wie iPhone'],['light','Hell'],['dark','Dunkel']],S.cfg.theme||'auto')}</select></label><p class="sub">Letztes Backup: ${S.backup?de(iso(new Date(S.backup))):'noch keines'}</p><label>Ablaufwarnung (Tage vorher)<input type="number" min="1" value="${S.cfg.warn}" onchange="S.cfg.warn=+this.value;save()"></label><label>Insulin haltbar nach Öffnen (Tage, laut Packungsbeilage prüfen)<input type="number" min="1" value="${S.cfg.openDays}" onchange="S.cfg.openDays=+this.value||28;save()"></label><label>Orte (mit Komma trennen)<input value="${esc(S.locs.join(', '))}" onchange="setLocs(this.value)"></label><div class="row"><button onclick="cal([...S.stock,...S.open])">Alle Ablauftermine in Kalender</button><button class="pri" onclick="backup()">Backup sichern</button></div><label>Backup wiederherstellen<input type="file" accept=".json" onchange="restore(this.files[0])"></label></div>`}
 function setLocs(v){const n=[...new Set(v.split(',').map(s=>s.trim()).filter(Boolean))];const used=[...S.stock,...S.open].map(x=>x.loc);if(!n.length||used.some(l=>!n.includes(l))){alert('Orte mit Bestand bitte erst leeren (umlagern).');return render()}S.locs=n;loc='';save()}
 function download(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}
 function cal(items){const t=items.map(x=>{const d=x.opened?openExp(x):x.exp;return d?d+';'+prod(x.type).name.replace(/;/g,' ')+(x.opened?' (offen)':'')+' läuft ab, '+x.loc:''}).filter(Boolean).join('\n');
